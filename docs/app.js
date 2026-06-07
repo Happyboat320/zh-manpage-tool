@@ -14,6 +14,7 @@ const els = {
   msKey: document.querySelector("#msKey"),
   msRegion: document.querySelector("#msRegion"),
   deeplKey: document.querySelector("#deeplKey"),
+  deeplEndpoint: document.querySelector("#deeplEndpoint"),
   search: document.querySelector("#search"),
   entryList: document.querySelector("#entryList"),
   title: document.querySelector("#title"),
@@ -64,6 +65,7 @@ function loadSettings() {
   els.msKey.value = localStorage.getItem("translator-ms-key") || "";
   els.msRegion.value = localStorage.getItem("translator-ms-region") || "";
   els.deeplKey.value = localStorage.getItem("translator-deepl-key") || "";
+  els.deeplEndpoint.value = localStorage.getItem("translator-deepl-endpoint") || "https://api-free.deepl.com/v2/translate";
 }
 
 function saveSettings() {
@@ -71,6 +73,10 @@ function saveSettings() {
   localStorage.setItem("translator-ms-key", els.msKey.value.trim());
   localStorage.setItem("translator-ms-region", els.msRegion.value.trim());
   localStorage.setItem("translator-deepl-key", els.deeplKey.value.trim());
+  localStorage.setItem(
+    "translator-deepl-endpoint",
+    els.deeplEndpoint.value.trim() || "https://api-free.deepl.com/v2/translate",
+  );
   toast("API 设置已保存到当前浏览器。");
 }
 
@@ -184,13 +190,13 @@ async function translateWithMicrosoft(text) {
 async function translateWithDeepL(text) {
   const key = localStorage.getItem("translator-deepl-key") || "";
   if (!key) throw new Error("请先填写 DeepL API Key。");
+  const endpoint = localStorage.getItem("translator-deepl-endpoint") || "https://api-free.deepl.com/v2/translate";
 
   const body = new URLSearchParams({
     auth_key: key,
     text,
     target_lang: "ZH",
   });
-  const endpoint = key.endsWith(":fx") ? "https://api-free.deepl.com/v2/translate" : "https://api.deepl.com/v2/translate";
   const response = await fetch(endpoint, {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -301,4 +307,3 @@ function toast(message) {
     els.toast.hidden = true;
   }, 3600);
 }
-
