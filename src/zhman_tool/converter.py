@@ -16,7 +16,7 @@ def roff_to_markdown(source: str) -> str:
 
     if not source.strip():
         return ""
-    return _run_pandoc(["-f", "man", "-t", "gfm", "--wrap=preserve"], source)
+    return _run_pandoc(["-f", "man", "-t", "gfm", "--wrap=preserve"], _normalize_roff(source))
 
 
 def markdown_to_roff(source: str, entry: Entry | None = None) -> str:
@@ -64,3 +64,9 @@ def _run_pandoc(args: list[str], source: str) -> str:
     if proc.returncode != 0:
         raise RuntimeError(f"pandoc 转换失败: {proc.stderr.strip()}")
     return proc.stdout
+
+
+def _normalize_roff(source: str) -> str:
+    """规整 pandoc man reader 不接受但旧 manpage 中可能出现的 roff 写法。"""
+
+    return source.replace(r"\f@", r"\fP")
