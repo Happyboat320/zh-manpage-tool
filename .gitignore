@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+config.toml
+
+# 外部克隆仓库和本地生成物不纳入本工具仓库。
+repos/
+packages/
+work/
+

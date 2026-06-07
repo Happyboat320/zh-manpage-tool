@@ -1,0 +1,15 @@
+markdown_dir = "work/zh-md"
+
+[repos]
+base_dir = "repos"
+english_dir = "repos/man-pages"
+chinese_dir = "repos/manpages-zh"
+english_url = "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git"
+chinese_url = "https://github.com/man-pages-zh/manpages-zh.git"
+
+[translation]
+# openai_compatible 或 mock。mock 用于未配置 API 时本地试用页面。
+provider = "mock"
+base_url = "https://api.openai.com/v1"
+api_key = ""
+model = "gpt-4.1-mini"
