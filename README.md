@@ -151,6 +151,8 @@ git push origin your-branch
 - GitHub Actions 在部署时 clone 英文/中文 manpage 仓库。
 - `scripts/build_pages_data.py` 用 pandoc 将 roff/man 转为 Markdown，并生成 `docs/data/` 静态 JSON。
 - 浏览器端查询条目、渲染 Markdown、选择片段翻译。
-- 翻译 API Key 和 DeepL Endpoint 只保存在当前浏览器 `localStorage`，不会提交到仓库。DeepL Endpoint 默认是 `https://api-free.deepl.com/v2/translate`，也可以手动改成官方 Pro 地址或自己的代理地址。
+- 默认翻译服务是 Google Translate，参考 Translate for Zotero 的 Google Translate(API) 方案，默认 endpoint 为 `https://translate.googleapis.com`。
+- 翻译结果会缓存在当前浏览器 `localStorage`，相同服务、endpoint、目标语言和原文再次翻译时直接使用缓存。
+- 翻译 API Key、Google Endpoint 和 DeepL Endpoint 只保存在当前浏览器 `localStorage`，不会提交到仓库。DeepL Endpoint 默认是 `https://api-free.deepl.com/v2/translate`，也可以手动改成官方 Pro 地址或自己的代理地址。
 
 这个静态站点不能直接写回 zh-manpage 仓库，也不能安全内置公共翻译 API Key。需要写回、打包、提交 PR 时，仍使用本地工具流程。

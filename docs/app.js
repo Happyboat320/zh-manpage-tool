@@ -11,6 +11,8 @@ const els = {
   settingsBtn: document.querySelector("#settingsBtn"),
   settings: document.querySelector("#settings"),
   saveSettings: document.querySelector("#saveSettings"),
+  clearCache: document.querySelector("#clearCache"),
+  googleEndpoint: document.querySelector("#googleEndpoint"),
   msKey: document.querySelector("#msKey"),
   msRegion: document.querySelector("#msRegion"),
   deeplKey: document.querySelector("#deeplKey"),
@@ -41,6 +43,7 @@ function bindEvents() {
   els.provider.addEventListener("change", () => localStorage.setItem("translator-provider", els.provider.value));
   els.settingsBtn.addEventListener("click", () => els.settings.showModal());
   els.saveSettings.addEventListener("click", saveSettings);
+  els.clearCache.addEventListener("click", clearTranslationCache);
   els.translateBtn.addEventListener("click", translateSelection);
 
   for (const button of document.querySelectorAll(".filter")) {
@@ -61,7 +64,8 @@ function initTheme() {
 }
 
 function loadSettings() {
-  els.provider.value = localStorage.getItem("translator-provider") || "microsoft";
+  els.provider.value = localStorage.getItem("translator-provider") || "google";
+  els.googleEndpoint.value = localStorage.getItem("translator-google-endpoint") || "https://translate.googleapis.com";
   els.msKey.value = localStorage.getItem("translator-ms-key") || "";
   els.msRegion.value = localStorage.getItem("translator-ms-region") || "";
   els.deeplKey.value = localStorage.getItem("translator-deepl-key") || "";
@@ -70,6 +74,10 @@ function loadSettings() {
 
 function saveSettings() {
   localStorage.setItem("translator-provider", els.provider.value);
+  localStorage.setItem(
+    "translator-google-endpoint",
+    normalizeEndpoint(els.googleEndpoint.value.trim() || "https://translate.googleapis.com"),
+  );
   localStorage.setItem("translator-ms-key", els.msKey.value.trim());
   localStorage.setItem("translator-ms-region", els.msRegion.value.trim());
   localStorage.setItem("translator-deepl-key", els.deeplKey.value.trim());
@@ -149,13 +157,26 @@ async function translateSelection() {
   }
   try {
     els.translateBtn.disabled = true;
-    const result = els.provider.value === "deepl" ? await translateWithDeepL(text) : await translateWithMicrosoft(text);
+    const cached = readTranslationCache(text);
+    if (cached) {
+      insertTranslation(cached);
+      toast("已使用本地缓存译文。");
+      return;
+    }
+    const result = await translateText(text);
+    writeTranslationCache(text, result);
     insertTranslation(result);
   } catch (err) {
     toast(err.message);
   } finally {
     els.translateBtn.disabled = false;
   }
+}
+
+function translateText(text) {
+  if (els.provider.value === "google") return translateWithGoogle(text);
+  if (els.provider.value === "deepl") return translateWithDeepL(text);
+  return translateWithMicrosoft(text);
 }
 
 function getSelectedText() {
@@ -187,6 +208,25 @@ async function translateWithMicrosoft(text) {
   return data[0]?.translations?.[0]?.text || "";
 }
 
+async function translateWithGoogle(text) {
+  const endpoint = normalizeEndpoint(localStorage.getItem("translator-google-endpoint") || "https://translate.googleapis.com");
+  const url = new URL(`${endpoint}/translate_a/single`);
+  url.search = new URLSearchParams({
+    client: "gtx",
+    sl: "auto",
+    tl: "zh-CN",
+    hl: "en",
+    dt: "t",
+    source: "bh",
+    q: text,
+  }).toString();
+
+  const response = await fetch(url.toString());
+  const data = await response.json();
+  if (!response.ok) throw new Error("Google Translate 调用失败。");
+  return (data[0] || []).map((item) => item?.[0] || "").join("");
+}
+
 async function translateWithDeepL(text) {
   const key = localStorage.getItem("translator-deepl-key") || "";
   if (!key) throw new Error("请先填写 DeepL API Key。");
@@ -205,6 +245,52 @@ async function translateWithDeepL(text) {
   const data = await response.json();
   if (!response.ok) throw new Error(data.message || "DeepL 调用失败。");
   return data.translations?.[0]?.text || "";
+}
+
+function normalizeEndpoint(value) {
+  return value.replace(/\/+$/, "");
+}
+
+function cacheNamespace() {
+  const provider = els.provider.value;
+  const endpoint =
+    provider === "google"
+      ? localStorage.getItem("translator-google-endpoint") || "https://translate.googleapis.com"
+      : provider === "deepl"
+        ? localStorage.getItem("translator-deepl-endpoint") || "https://api-free.deepl.com/v2/translate"
+        : "https://api.cognitive.microsofttranslator.com/translate";
+  return `${provider}|${normalizeEndpoint(endpoint)}|zh-CN`;
+}
+
+function translationCacheKey(text) {
+  return `translation-cache:${hashText(`${cacheNamespace()}|${text}`)}`;
+}
+
+function readTranslationCache(text) {
+  return localStorage.getItem(translationCacheKey(text));
+}
+
+function writeTranslationCache(text, result) {
+  if (!result) return;
+  localStorage.setItem(translationCacheKey(text), result);
+}
+
+function clearTranslationCache() {
+  const keys = [];
+  for (let index = 0; index < localStorage.length; index += 1) {
+    const key = localStorage.key(index);
+    if (key?.startsWith("translation-cache:")) keys.push(key);
+  }
+  keys.forEach((key) => localStorage.removeItem(key));
+  toast(`已清空 ${keys.length} 条翻译缓存。`);
+}
+
+function hashText(text) {
+  let hash = 5381;
+  for (let index = 0; index < text.length; index += 1) {
+    hash = (hash * 33) ^ text.charCodeAt(index);
+  }
+  return (hash >>> 0).toString(36);
 }
 
 function insertTranslation(text) {

@@ -18,6 +18,7 @@
           <span>深色</span>
         </label>
         <select id="provider">
+          <option value="google">Google Translate</option>
           <option value="microsoft">Microsoft Translator</option>
           <option value="deepl">DeepL API</option>
         </select>
@@ -59,6 +60,10 @@
       <form method="dialog" class="settingsForm">
         <h2>翻译 API</h2>
         <label>
+          <span>Google Endpoint</span>
+          <input id="googleEndpoint" type="url" placeholder="https://translate.googleapis.com" />
+        </label>
+        <label>
           <span>Microsoft Key</span>
           <input id="msKey" type="password" autocomplete="off" />
         </label>
@@ -75,6 +80,7 @@
           <input id="deeplEndpoint" type="url" placeholder="https://api-free.deepl.com/v2/translate" />
         </label>
         <div class="dialogActions">
+          <button id="clearCache" value="default" type="button">清空缓存</button>
           <button value="cancel" type="submit">取消</button>
           <button id="saveSettings" value="default" type="submit">保存</button>
         </div>
