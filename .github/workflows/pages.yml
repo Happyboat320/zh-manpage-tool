@@ -1,0 +1,41 @@
+name: Build GitHub Pages
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - github-pages-site
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install pandoc
+        run: sudo apt-get update && sudo apt-get install -y pandoc
+
+      - name: Clone manpage repositories
+        run: |
+          mkdir -p repos
+          git clone --depth 1 https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git repos/man-pages
+          git clone --depth 1 https://github.com/man-pages-zh/manpages-zh.git repos/manpages-zh
+
+      - name: Build static data
+        run: python3 scripts/build_pages_data.py
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+      - uses: actions/deploy-pages@v4
+

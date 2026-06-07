@@ -143,3 +143,14 @@ git push origin your-branch
 ```
 
 然后按 zh-manpage 项目的贡献流程手工创建 PR。
+
+## GitHub Pages 静态查询站点
+
+`github-pages-site` 分支包含一个 `docs/` 静态站点，可以部署为 GitHub Pages。它的定位是“查询和翻译辅助”：
+
+- GitHub Actions 在部署时 clone 英文/中文 manpage 仓库。
+- `scripts/build_pages_data.py` 用 pandoc 将 roff/man 转为 Markdown，并生成 `docs/data/` 静态 JSON。
+- 浏览器端查询条目、渲染 Markdown、选择片段翻译。
+- 翻译 API Key 只保存在当前浏览器 `localStorage`，不会提交到仓库。
+
+这个静态站点不能直接写回 zh-manpage 仓库，也不能安全内置公共翻译 API Key。需要写回、打包、提交 PR 时，仍使用本地工具流程。

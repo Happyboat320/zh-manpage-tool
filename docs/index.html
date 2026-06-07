@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>man-page 查询与翻译</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <h1>man-page 查询与翻译</h1>
+        <p id="status">加载索引中...</p>
+      </div>
+      <div class="toolbar">
+        <label class="toggle">
+          <input id="themeToggle" type="checkbox" />
+          <span>深色</span>
+        </label>
+        <select id="provider">
+          <option value="microsoft">Microsoft Translator</option>
+          <option value="deepl">DeepL API</option>
+        </select>
+        <button id="settingsBtn" type="button">API</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <aside class="sidebar">
+        <input id="search" type="search" placeholder="搜索命令、函数、section" />
+        <div class="filters">
+          <button class="filter active" data-filter="all" type="button">全部</button>
+          <button class="filter" data-filter="missing_zh" type="button">待译</button>
+          <button class="filter" data-filter="has_zh" type="button">已有中文</button>
+        </div>
+        <div id="entryList" class="entryList"></div>
+      </aside>
+
+      <section class="content">
+        <div class="contentHeader">
+          <div>
+            <h2 id="title">请选择条目</h2>
+            <p id="meta">静态页面不会保存 API Key 到仓库，只保存在当前浏览器。</p>
+          </div>
+          <button id="translateBtn" type="button" disabled>翻译选中文本</button>
+        </div>
+
+        <div class="panes">
+          <article id="english" class="markdown" tabindex="0"></article>
+          <section class="translationPane">
+            <h3>译文草稿</h3>
+            <textarea id="translation" spellcheck="false"></textarea>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <dialog id="settings">
+      <form method="dialog" class="settingsForm">
+        <h2>翻译 API</h2>
+        <label>
+          <span>Microsoft Key</span>
+          <input id="msKey" type="password" autocomplete="off" />
+        </label>
+        <label>
+          <span>Microsoft Region</span>
+          <input id="msRegion" type="text" placeholder="例如 eastasia，可留空" />
+        </label>
+        <label>
+          <span>DeepL Key</span>
+          <input id="deeplKey" type="password" autocomplete="off" />
+        </label>
+        <div class="dialogActions">
+          <button value="cancel" type="submit">取消</button>
+          <button id="saveSettings" value="default" type="submit">保存</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div id="toast" class="toast" hidden></div>
+    <script src="./app.js"></script>
+  </body>
+</html>
+
